@@ -1,7 +1,9 @@
 import parser from 'tsv'
 import cloneDeep from 'lodash.clonedeep'
 import flattenObject from './flattenTsvObject'
+import { invalidFileMessage, TsvRowError } from './tsvRowError'
 import {
+  getTSVRowIssue,
   isValidScriptureTSV,
   isValidTSVRow,
   doesItemIndexExistInTsvs,
@@ -38,10 +40,17 @@ export const addTsvRow = (
   bookId: BookId
 ): ScriptureTSV => {
   if (!isValidScriptureTSV(tsvs)) {
-    throw new Error('Invalid Scripture TSV input!')
+    throw new TsvRowError('Invalid Scripture TSV input!', invalidFileMessage)
   }
-  if (!isValidTSVRow(newItem, bookId)) {
-    throw new Error('Invalid new row input!')
+  const issue = getTSVRowIssue(newItem, bookId)
+  if (issue) {
+    throw new TsvRowError('Invalid new row input!', issue)
+  }
+  if (!tsvs[chapter]) {
+    throw new TsvRowError(
+      `No chapter ${chapter} to add a row to`,
+      'Choose a chapter that is present in this file.'
+    )
   }
 
   const newTsvs = cloneDeep(tsvs)
@@ -74,11 +83,12 @@ export const deleteTsvRow = (
   itemIndex: ItemIndex
 ): ScriptureTSV => {
   if (!isValidScriptureTSV(tsvs)) {
-    throw new Error('Invalid Scripture TSV input')
+    throw new TsvRowError('Invalid Scripture TSV input', invalidFileMessage)
   }
   if (!doesItemIndexExistInTsvs(tsvs, chapter, verse, itemIndex)) {
-    throw new Error(
-      `No item to delete at chapter: ${chapter} verse: ${verse} itemIndex: ${itemIndex}`
+    throw new TsvRowError(
+      `No item to delete at chapter: ${chapter} verse: ${verse} itemIndex: ${itemIndex}`,
+      'This row is no longer available. Select a row and try again.'
     )
   }
 

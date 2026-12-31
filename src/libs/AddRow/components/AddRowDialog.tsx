@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react'
 import {
+  Alert,
   Button,
   Divider,
   Dialog,
@@ -14,6 +15,7 @@ interface AddRowDialogProps {
   onClose: () => void
   onSubmit: () => void
   tsvForm: ReactNode
+  errorMessage?: string
   style?: React.CSSProperties
 }
 
@@ -23,6 +25,7 @@ const AddRowDialog: React.FC<AddRowDialogProps> = ({
   onClose,
   onSubmit,
   tsvForm,
+  errorMessage,
   style = {},
 }) => {
   return (
@@ -45,6 +48,7 @@ const AddRowDialog: React.FC<AddRowDialogProps> = ({
         {tsvForm}
       </DialogContent>
       <DialogActions>
+        {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
         <Button onClick={onClose} color="error" autoFocus>
           Cancel
         </Button>

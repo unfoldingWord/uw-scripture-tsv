@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 import useTsvData from '../../core/hooks/useTsvData'
 import useAddTsv from './hooks/useAddTsv'
@@ -7,7 +7,7 @@ import AddRowDialogModeless from './components/AddRowDialogModeless'
 import AddRowForm from './components/AddRowForm'
 import { titusTsvs } from '../../assets/titusTsvs'
 import { getChapterVerse } from '../../core/tsvRowUtils'
-import { tsvsObjectToFileString } from '../../core/tsvDataActions'
+import { TsvRowError } from '../../core/tsvRowError'
 import { TSVRow, ChapterNum, VerseNum, ItemIndex } from '../../types/TsvTypes'
 
 /**
@@ -33,6 +33,7 @@ const columnsFilter: string[] = [
 ]
 
 const AddTsvRowSandbox: React.FC = () => {
+  const [errorMessage, setErrorMessage] = useState('')
   const { onTsvAdd } = useTsvData({
     tsvs: titusTsvs,
     chapter,
@@ -40,29 +41,18 @@ const AddTsvRowSandbox: React.FC = () => {
     itemIndex,
   })
 
-  /**
-   * Adds a row to a TSV (Tab-Separated Values) data set.
-   *
-   * @throws {Error} Throws an error if reference or new row are not valid TSV data
-   *
-   * @todo Consider adding more validation for TSV properties as currently since it's quite generic.
-   */
   const addRowToTsv = (row: TSVRow | {}) => {
-    if ('Reference' in row) {
-      const { Reference } = row
-      try {
-        const { chapter: inputChapter, verse: inputVerse } =
-          getChapterVerse(Reference)
-        if (inputChapter !== chapter || inputVerse !== verse) {
-          const newTsvs = onTsvAdd(row, inputChapter, inputVerse, 'tit', 0)
-          newTsvs && console.log(tsvsObjectToFileString(newTsvs))
-          return
-        }
-        const newTsvs = onTsvAdd(row, chapter, verse, 'tit', itemIndex)
-        newTsvs && console.log(tsvsObjectToFileString(newTsvs))
-      } catch (error) {
-        console.error('Error while adding new TSV Row:', error)
-      }
+    if (!('Reference' in row)) {
+      throw new TsvRowError('Missing Reference', 'Enter a reference.')
+    }
+    const target = getChapterVerse(row.Reference)
+    const index =
+      target.chapter === chapter && target.verse === verse ? itemIndex : 0
+    if (!onTsvAdd(row, target.chapter, target.verse, 'tit', index)) {
+      throw new TsvRowError(
+        'TSV not loaded',
+        'Wait for the file to load and try again.'
+      )
     }
   }
 
@@ -82,13 +72,29 @@ const AddTsvRowSandbox: React.FC = () => {
     addRowToTsv,
   })
 
+  const submit = () => {
+    try {
+      submitRowEdits()
+      setErrorMessage('')
+    } catch (error) {
+      setErrorMessage(
+        error instanceof TsvRowError
+          ? error.userMessage
+          : 'Could not add the row. Please try again.'
+      )
+    }
+  }
+
   const tsvForm =
     newRow &&
     Object.keys(newRow).length !== 0 &&
     newRow.constructor === Object ? (
       <AddRowForm
         newRow={newRow as TSVRow}
-        changeRowValue={changeRowValue}
+        changeRowValue={(column, value) => {
+          setErrorMessage('')
+          changeRowValue(column, value)
+        }}
         columnsFilterOptions={columnsFilterOptions}
       />
     ) : (
@@ -99,11 +105,17 @@ const AddTsvRowSandbox: React.FC = () => {
 
   return (
     <div>
-      <AddRowButton onClick={openAddRowDialog} />
+      <AddRowButton
+        onClick={() => {
+          setErrorMessage('')
+          openAddRowDialog()
+        }}
+      />
       <AddRowDialogModeless
         open={isAddRowDialogOpen}
         onClose={closeAddRowDialog}
-        onSubmit={submitRowEdits}
+        onSubmit={submit}
+        errorMessage={errorMessage}
         tsvForm={tsvForm}
       />
     </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import useTsvData from '../../core/hooks/useTsvData'
+import { TsvRowError } from '../../core/tsvRowError'
 import DeleteRowButton from './components/DeleteRowButton'
 import DeleteRowDialog from './components/DeleteRowDialog'
 import { titusTsvs } from '../../assets/titusTsvs'
@@ -22,6 +23,7 @@ const itemIndex: ItemIndex = 0
 
 const DeleteTsvRowSandbox: React.FC = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   const { getTsvRow, onTsvDelete } = useTsvData({
     tsvs: titusTsvs,
@@ -30,13 +32,27 @@ const DeleteTsvRowSandbox: React.FC = () => {
     itemIndex,
   })
 
-  const onDeleteButtonClick = () => setIsDeleteDialogOpen(true)
+  const onDeleteButtonClick = () => {
+    setErrorMessage('')
+    setIsDeleteDialogOpen(true)
+  }
 
   const closeDeleteDialog = () => setIsDeleteDialogOpen(false)
 
   const confirmDelete = () => {
-    onTsvDelete(itemIndex)
-    setIsDeleteDialogOpen(false)
+    try {
+      if (!onTsvDelete(itemIndex)) {
+        setErrorMessage('Wait for the file to load and try again.')
+        return
+      }
+      closeDeleteDialog()
+    } catch (error) {
+      setErrorMessage(
+        error instanceof TsvRowError
+          ? error.userMessage
+          : 'Could not delete the row. Please try again.'
+      )
+    }
   }
 
   return (
@@ -46,6 +62,7 @@ const DeleteTsvRowSandbox: React.FC = () => {
         open={isDeleteDialogOpen}
         onClose={closeDeleteDialog}
         onSubmit={confirmDelete}
+        errorMessage={errorMessage}
         currentRow={getTsvRow(itemIndex)}
       />
     </div>

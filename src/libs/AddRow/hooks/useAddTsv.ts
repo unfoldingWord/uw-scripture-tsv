@@ -20,6 +20,7 @@ interface UseAddTsvProps {
   /** row of the current verse to copy into a new row when openAddRowDialog is not given one */
   itemIndex?: ItemIndex
   columnsFilter: string[]
+  /** Throw on a failed synchronous add to keep the draft open for correction. */
   addRowToTsv: (newRow: TSVRow | {}) => void
 }
 
@@ -120,9 +121,8 @@ const useAddTsv = ({
   }
 
   const submitRowEdits = () => {
-    closeAddRowDialog()
     addRowToTsv(newRow)
-    setNewRow({})
+    closeAddRowDialog()
   }
 
   const changeRowValue = (columnName: string, newValue: string) => {

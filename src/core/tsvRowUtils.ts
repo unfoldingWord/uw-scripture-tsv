@@ -1,5 +1,6 @@
 import { parseReferenceToList } from 'bible-reference-range'
 import flattenObject from './flattenTsvObject'
+import { invalidReferenceMessage, TsvRowError } from './tsvRowError'
 import { isValidScriptureTSV, isValidTSVRow } from './scriptureTsvValidation'
 import {
   ReferenceString,
@@ -25,9 +26,10 @@ export const getChapterVerse = (
 ): TSVReference => {
   const verseChunks = parseReferenceToList(referenceString)
 
-  if (!verseChunks) {
-    throw new Error(
-      `Invalid reference string format: ${referenceString}. Expected format is 'chapter:verse'.`
+  if (!verseChunks?.length) {
+    throw new TsvRowError(
+      `Invalid reference string format: ${referenceString}. Expected format is 'chapter:verse'.`,
+      invalidReferenceMessage
     )
   }
 
