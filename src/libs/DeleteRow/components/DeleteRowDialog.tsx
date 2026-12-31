@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  Alert,
   Button,
   Divider,
   Dialog,
@@ -18,6 +19,7 @@ interface DeleteRowDialogProps {
   onClose: () => void
   onSubmit: () => void
   currentRow: TSVRow | null
+  errorMessage?: string
   style?: React.CSSProperties
 }
 
@@ -27,6 +29,7 @@ const DeleteRowDialog: React.FC<DeleteRowDialogProps> = ({
   onClose,
   onSubmit,
   currentRow,
+  errorMessage,
   style = {},
 }) => {
   const renderedRowValue = ([columnName, value]: [string, string]) =>
@@ -51,14 +54,29 @@ const DeleteRowDialog: React.FC<DeleteRowDialogProps> = ({
     >
       <DialogTitle id="delete-tsv-dialog-title">{title}</DialogTitle>
       <DialogContent>
-        <DialogContentText id="alert-dialog-description" sx={{ mb: 1 }}>
-          There is no undo feature, this is permanent.
-        </DialogContentText>
-        <Divider />
-        <br />
-        {currentRow ? renderedTSVRowValuePairs : 'No TSV Item Here to Delete! '}
+        {currentRow ? (
+          <>
+            <DialogContentText
+              id="delete-tsv-dialog-description"
+              sx={{ mb: 1 }}
+            >
+              There is no undo feature, this is permanent.
+            </DialogContentText>
+            <Divider />
+            <br />
+            {renderedTSVRowValuePairs}
+          </>
+        ) : (
+          <Alert id="delete-tsv-dialog-description" severity="error">
+            {errorMessage ||
+              'There is no row here to delete. Select another row.'}
+          </Alert>
+        )}
       </DialogContent>
       <DialogActions>
+        {currentRow && errorMessage && (
+          <Alert severity="error">{errorMessage}</Alert>
+        )}
         <Button onClick={onClose} color="primary" autoFocus>
           Cancel
         </Button>

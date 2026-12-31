@@ -7,6 +7,14 @@ import AddTsvRowSandbox from '../libs/AddRow/AddTsvRowSandbox'
 
 This is an example of how to use the UI elements, hooks, and utility functions of the `uw-scripture-tsv` library to add a TSV element to an existing TSVs object.
 
+<AddTsvRowSandbox />
+
+Try an ID like `12` and choose **Add**. The draft stays open with a message
+explaining the required format. Correct the ID to `a123` and try again.
+In your own app, let synchronous errors from `addRowToTsv` reach
+`submitRowEdits`. Catch them in the submit handler and pass
+`error.userMessage` from a `TsvRowError` to the dialog's `errorMessage` prop.
+
 #### _UI_
 
 - **AddRowButton**
@@ -22,7 +30,6 @@ This is an example of how to use the UI elements, hooks, and utility functions o
 #### _Core Functions_
 
 - **getChapterVerse**
-- **tsvsObjectToFileString**
 
 <iframe
   src="https://codesandbox.io/embed/98jmw8?view=Editor+%2B+Preview&module=%2Fsrc%2FAddTsvRow.tsx"

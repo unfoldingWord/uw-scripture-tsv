@@ -169,6 +169,36 @@ This library has vite installed to use a sandbox for quick development. The vite
 
 ## Usage/Integration
 
+### Handling row errors
+
+When a row cannot be added or deleted, catch `TsvRowError` and show its
+`userMessage` in the dialog. The error's `message` is for diagnostics.
+The following handler uses `submitRowEdits` from `useAddTsv`.
+
+```tsx
+import { TsvRowError } from 'uw-scripture-tsv'
+
+function submit() {
+  try {
+    submitRowEdits()
+    setErrorMessage('')
+  } catch (error) {
+    setErrorMessage(
+      error instanceof TsvRowError
+        ? error.userMessage
+        : 'Could not add the row. Please try again.'
+    )
+  }
+}
+```
+
+Pass `submit` as `onSubmit` and the message as `errorMessage` to
+`AddRowDialog` or `AddRowDialogModeless`. Let synchronous errors propagate
+from `addRowToTsv` so the dialog keeps the draft. The hook does not wait
+for asynchronous saves. For deletion, close `DeleteRowDialog` only after
+`onTsvDelete` returns the updated data. Both operations can return `null`
+while data is loading. See the two interactive examples in Storybook.
+
 <!-- ## Using the Tutorials
 
 TBD... here point to one or more tutorials showing how to use the template to actually develop something useful...

@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react'
-import { Button } from '@mui/material'
+import { Alert, Button } from '@mui/material'
 import ModelessDialog, {
   DialogBounds,
   DialogPosition,
@@ -12,6 +12,7 @@ interface AddRowDialogModelessProps {
   onClose: () => void
   onSubmit: () => void
   tsvForm: ReactNode
+  errorMessage?: string
   style?: React.CSSProperties
   /** top-left position in px; defaults to horizontally centered near the top */
   initialPosition?: DialogPosition
@@ -37,6 +38,7 @@ const AddRowDialogModeless: React.FC<AddRowDialogModelessProps> = ({
   onClose,
   onSubmit,
   tsvForm,
+  errorMessage,
   style,
   initialPosition,
   initialSize,
@@ -55,6 +57,7 @@ const AddRowDialogModeless: React.FC<AddRowDialogModelessProps> = ({
     idPrefix="add-tsv-dialog"
     actions={
       <>
+        {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
         <Button onClick={onClose} color="error">
           Cancel
         </Button>

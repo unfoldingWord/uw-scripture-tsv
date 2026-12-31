@@ -6,7 +6,15 @@ import DeleteTsvRowSandbox from '../libs/DeleteRow/DeleteTsvRowSandbox'
 ### Delete Row Example
 
 This is an example of how to use the UI elements, hooks, and utility functions
-of the `uw-scripture-tsv` library to add a TSV element to an existing TSVs object
+of the `uw-scripture-tsv` library to delete a TSV row.
+
+<DeleteTsvRowSandbox />
+
+Delete the two sample rows, then open the dialog again. It explains why
+there is no row to delete. If an index no longer exists when the user
+confirms, `onTsvDelete` throws a `TsvRowError`. Pass its
+`userMessage` to `DeleteRowDialog` as `errorMessage` and keep the dialog
+open until the operation succeeds or the user cancels.
 
 #### _UI_
 
@@ -16,10 +24,6 @@ of the `uw-scripture-tsv` library to add a TSV element to an existing TSVs objec
 #### _Hooks_
 
 - **useTsvData**
-
-#### _Core Functions_
-
-- **tsvsObjectToFileString**
 
 <iframe
   src="https://codesandbox.io/embed/677gv2?view=Editor+%2B+Preview&module=%2Fsrc%2FDeleteTsvRow.tsx"

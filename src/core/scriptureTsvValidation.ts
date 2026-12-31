@@ -1,6 +1,7 @@
 import { parseReferenceToList } from 'bible-reference-range'
 // @ts-ignore
 import { ReferenceUtils } from 'bible-reference-rcl'
+import { invalidReferenceMessage } from './tsvRowError'
 import {
   ScriptureTSV,
   TSVRow,
@@ -66,8 +67,16 @@ export function isValidTSVRow(
   row: any,
   bookId: BookId | null = null
 ): row is TSVRow {
+  return getTSVRowIssue(row, bookId) === null
+}
+
+/** Return the first problem a user needs to correct, or null for a valid row. */
+export function getTSVRowIssue(
+  row: any,
+  bookId: BookId | null = null
+): string | null {
   if (typeof row !== 'object' || row === null) {
-    return false
+    return 'Enter a row with a reference and an ID.'
   }
 
   // Validate ReferenceString (format 'chapter:verse' or 'chapter:verseStart-verseEnd')
@@ -76,29 +85,33 @@ export function isValidTSVRow(
 
   if (
     typeof row.Reference !== 'string' ||
-    !parseReferenceToList(row.Reference).length ||
-    (shouldCheckInBook(row.Reference) &&
-      !ReferenceUtils.isRefInBook(row.Reference, bookId))
+    !parseReferenceToList(row.Reference)?.length
   ) {
-    return false
+    return invalidReferenceMessage
+  }
+  if (
+    shouldCheckInBook(row.Reference) &&
+    !ReferenceUtils.isRefInBook(row.Reference, bookId)
+  ) {
+    return 'Choose a reference within the current book.'
   }
 
   // Validate IDString (an alphanumeric string of four characters starting with a letter)
   const ID_REGEX = /^[A-Za-z][A-Za-z0-9]{3}$/
   if (typeof row.ID !== 'string' || !ID_REGEX.test(row.ID)) {
-    return false
+    return 'Enter a four-character ID starting with a letter, followed by letters or numbers.'
   }
 
   // Check every other property to ensure it is a string
   for (const key in row) {
     if (key !== 'Reference' && key !== 'ID') {
       if (typeof row[key] !== 'string') {
-        return false
+        return 'Use text for every column in the row.'
       }
     }
   }
 
-  return true
+  return null
 }
 
 /**
@@ -128,6 +141,9 @@ export const doesItemIndexExistInTsvs = (
   verse: VerseNum | VerseNumString,
   itemIndex: number
 ): boolean => {
+  // Array.slice accepts negative and fractional indices. Neither identifies
+  // a row, so reject both before a caller splices together the other rows.
+  if (!Number.isInteger(itemIndex) || itemIndex < 0) return false
   if (doesChapterVerseExistInTsvs(tsvs, chapter, verse)) {
     return (
       Array.isArray(tsvs[chapter][verse]) &&
